@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name">Face Demo</string>
+    <!-- Shown under the brand line on the home screen, so the brand isn't repeated. -->
+    <string name="home_title">Face Demo</string>
+    <string name="brand_name">QazSmartVision.ai</string>
+    <string name="home_tagline">On-device face recognition with liveness detection</string>
+
+    <string name="enroll_title">Enroll face</string>
+    <string name="enroll_subtitle">Add a person from a photo or the camera</string>
+    <string name="identify_title">Identify face</string>
+    <string name="identify_subtitle">Recognize a person live or from a photo</string>
+    <string name="enrolled_title">Enrolled faces</string>
+    <string name="license_title">License</string>
+    <string name="license_checking">Checking…</string>
+    <string name="license_active">Activated</string>
+    <string name="license_problem">Not activated · %1$s</string>
+    <string name="license_details_title">Face SDK license</string>
+    <string name="source_camera">Take a photo</string>
+    <string name="source_gallery">Choose from gallery</string>
+    <string name="source_live_camera">Live camera</string>
+    <string name="live_hint_no_face">Look at the camera</string>
+    <string name="live_hint_many">Only one face at a time, please</string>
+    <string name="live_label_checking">Identifying…</string>
+    <string name="live_label_spoof">Spoof</string>
+    <string name="live_checking_detail">Hold still for a moment.</string>
+    <string name="live_unknown_detail">Closest score %1$.2f (threshold %2$.2f)</string>
+
+    <string name="capture_hint_no_face">Look at the camera</string>
+    <string name="capture_hint_ready">Hold still and tap the shutter</string>
+    <string name="capture_hint_many">Only one face, please</string>
+    <string name="capture_hint_saving">Capturing…</string>
+    <string name="capture_failed">Could not take the photo. Try again.</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="take_photo">Take photo</string>
+    <string name="close">Close</string>
+    <string name="camera_permission_denied">Camera permission is needed to take a photo.</string>
+    <string name="camera_unavailable">The camera is not available.</string>
+
+    <string name="analyzing">Analyzing face…</string>
+    <string name="attributes_title">Face attributes</string>
+    <string name="attr_age">Est. age</string>
+    <string name="attr_gender">Gender</string>
+    <string name="attr_expression">Expression</string>
+    <string name="attr_mask">Mask</string>
+    <string name="attr_eyewear">Eyewear</string>
+    <string name="attr_eyes">Eyes</string>
+    <string name="attr_head_pose">Head pose</string>
+    <string name="mask_present">Worn</string>
+    <string name="mask_absent">None</string>
+    <string name="eyewear_none">None</string>
+    <string name="eyewear_glasses">Glasses</string>
+    <string name="eyewear_sunglasses">Sunglasses</string>
+    <string name="eyes_open">Open</string>
+    <string name="eyes_closed">Closed</string>
+    <string name="eyes_left_closed">Left closed</string>
+    <string name="eyes_right_closed">Right closed</string>
+    <string name="emotion_angry">Angry</string>
+    <string name="emotion_disgusted">Disgusted</string>
+    <string name="emotion_scared">Scared</string>
+    <string name="emotion_happy">Happy</string>
+    <string name="emotion_neutral">Neutral</string>
+    <string name="emotion_sad">Sad</string>
+    <string name="emotion_surprised">Surprised</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_male">Male</string>
+    <string name="liveness_live">Live · %1$.2f</string>
+    <string name="liveness_spoof">Spoof · %1$.2f</string>
+    <string name="error_no_face">No face was found in this photo.</string>
+    <plurals name="error_many_faces">
+        <item quantity="one">%d face was found. Use a photo with exactly one face.</item>
+        <item quantity="other">%d faces were found. Use a photo with exactly one face.</item>
+    </plurals>
+    <string name="error_processing">Something went wrong: %1$s</string>
+    <string name="choose_another">Choose another photo</string>
+
+    <string name="enroll_name_label">Name</string>
+    <string name="enroll_name_required">Enter a name</string>
+    <string name="enroll_save">Enroll</string>
+    <string name="enroll_similar">This looks like %1$s (score %2$.2f). Saving under the same name adds this photo to them.</string>
+    <string name="enroll_done">%1$s enrolled</string>
+    <string name="enroll_added_photo">Added photo %2$d for %1$s</string>
+
+    <string name="identify_photo_label">Photo</string>
+    <string name="identify_match_label">Best match</string>
+    <string name="identify_match">Match score %1$.2f (threshold %2$.2f)</string>
+    <string name="identify_unknown">Unknown person</string>
+    <string name="identify_unknown_detail">No enrolled person scored above %1$.2f.</string>
+    <string name="identify_empty">No one is enrolled yet</string>
+    <string name="identify_empty_detail">Enroll a face first, then identify.</string>
+    <string name="identify_spoof">Spoof detected</string>
+    <string name="identify_spoof_detail">The liveness check failed, so the face was not identified.</string>
+    <string name="identify_candidates">Top matches · %1$s searched in %2$.1f ms</string>
+    <string name="done">Done</string>
+
+    <string name="enrolled_empty_title">No faces enrolled</string>
+    <string name="enrolled_empty_detail">Use Enroll face on the home screen to add people.</string>
+    <string name="person_details">%1$s\n%2$s</string>
+    <string name="delete">Delete</string>
+    <string name="delete_person_title">Delete %1$s?</string>
+    <string name="delete_person_message">Their face data will be removed from this device.</string>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_all_title">Delete all enrolled faces?</string>
+    <string name="delete_all_message">Everyone\'s face data will be removed from this device.</string>
+
+    <plurals name="people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <plurals name="photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+</resources>

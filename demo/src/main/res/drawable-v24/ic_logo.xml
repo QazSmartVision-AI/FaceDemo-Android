@@ -1,0 +1,28 @@
+<!-- QazSmartVision mark (from QazSmartVision-ai-logo.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
+    <path android:pathData="M12,0h16a12,12 0,0 1,12 12v16a12,12 0,0 1,-12 12h-16a12,12 0,0 1,-12 -12v-16a12,12 0,0 1,12 -12z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="6" android:startY="0" android:endX="34" android:endY="40">
+                <item android:offset="0" android:color="#A9D0F5" />
+                <item android:offset="0.5" android:color="#2F74E0" />
+                <item android:offset="1" android:color="#0A2A5C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M12,0h16a12,12 0,0 1,12 12v3C28,19 12,19 0,15v-3A12,12 0,0 1,12 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="18">
+                <item android:offset="0" android:color="#73FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.6"
+        android:pathData="M9.5,18.5a9,9 0,1 0,18 0a9,9 0,1 0,-18 0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round"
+        android:pathData="M21.8,21.8L29.4,29.4" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M18.5,13.6c0.45,3.3 1.6,4.45 4.9,4.9c-3.3,0.45 -4.45,1.6 -4.9,4.9c-0.45,-3.3 -1.6,-4.45 -4.9,-4.9c3.3,-0.45 4.45,-1.6 4.9,-4.9z" />
+</vector>

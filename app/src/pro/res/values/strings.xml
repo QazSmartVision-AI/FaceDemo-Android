@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Face SDK Pro Quickstart</string>
+    <string name="home_api">qsv   = QsvFace.create(context, license)\nfaces = qsv.detect(photo)\nlive  = qsv.checkLiveness(photo, face)\nt     = qsv.extractTemplate(photo, face)\nattrs = qsv.analyzeAttributes(photo, face)\nscore = FaceTemplate.verify(t1, t2)</string>
+</resources>

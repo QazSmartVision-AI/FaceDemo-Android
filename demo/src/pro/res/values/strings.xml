@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Face Demo Pro</string>
+    <string name="home_title">Face Demo Pro</string>
+    <string name="home_tagline">On-device face recognition, liveness detection and face attributes</string>
+</resources>

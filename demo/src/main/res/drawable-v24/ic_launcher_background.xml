@@ -1,0 +1,22 @@
+<!-- The logo tile scaled so the visible 72dp of the 108dp adaptive icon equals the 40-unit tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="28.8" android:startY="18" android:endX="79.2" android:endY="90">
+                <item android:offset="0" android:color="#A9D0F5" />
+                <item android:offset="0.5" android:color="#2F74E0" />
+                <item android:offset="1" android:color="#0A2A5C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h108v45h-18C68.4,52.2 39.6,52.2 18,45h-18z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="18" android:endX="0" android:endY="50.4">
+                <item android:offset="0" android:color="#73FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

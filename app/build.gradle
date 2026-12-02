@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'ai.qazsmartvision.quickstart'
+    compileSdk 34
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'ai.qazsmartvision.quickstart'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+        // libqsvface is built for ARM only; drop dependencies' x86 libraries.
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    // Two apps, each built on the matching Face SDK edition (flavor names match qsvface's):
+    // "basic" = Face SDK Quickstart (ai.qazsmartvision.quickstart),
+    // "pro" = Face SDK Pro Quickstart (ai.qazsmartvision.quickstart.pro), which adds analyzeAttributes.
+    flavorDimensions 'edition'
+    productFlavors {
+        basic {
+            buildConfigField 'String', 'QSV_LICENSE', groovy.json.JsonOutput.toJson(providers.gradleProperty('qsvQuickstartBasicLicense').orElse('QSVL1.bGljZW5zZWU9cWF6IGZhY2UgZGVtbwpwcm9kdWN0PWZhY2UKcGxhdGZvcm09YW5kcm9pZAphcHA9YWkucWF6c21hcnR2aXNpb24uZmFjZWRlbW8KYXBwPWFpLnFhenNtYXJ0dmlzaW9uLnF1aWNrc3RhcnQKZXhwaXJlcz0yMDI3LTEyLTMxCg==.OZ6LmrVyx4z9+OiZjgjdbcfIcHsaroZ1k/wwqdbl9vBgCQhqcV6f+xN4yWuGJGXGzOqcPHPSREQur0pFiRQrCA==').get())
+            dimension 'edition'
+        }
+        pro {
+            buildConfigField 'String', 'QSV_LICENSE', groovy.json.JsonOutput.toJson(providers.gradleProperty('qsvQuickstartProLicense').orElse('QSVL1.bGljZW5zZWU9UWF6U21hcnRWaXNpb24gRmFjZSBTREsgUHJvIFF1aWNrc3RhcnQgKGRldmVsb3BtZW50KQpwcm9kdWN0PWZhY2UtcHJvCnBsYXRmb3JtPWFuZHJvaWQKYXBwPWFpLnFhenNtYXJ0dmlzaW9uLnF1aWNrc3RhcnQucHJvCmV4cGlyZXM9MjAyNy0xMi0zMQo=.jz5lJ0OA4HKuoCnRlnzhboSSJeIU3jQ/UOM4+OAr8IN8LYejlyAaT8XFMOSEBhopSg0NDqdzRA3ADRHcMxTMAQ==').get())
+            dimension 'edition'
+            applicationIdSuffix '.pro'
+        }
+    }
+}
+dependencies {
+    basicImplementation files("$rootDir/libs/qsvface-basic-release.aar")
+    proImplementation files("$rootDir/libs/qsvface-pro-release.aar")
+    implementation 'androidx.core:core:1.9.0'
+    implementation 'androidx.exifinterface:exifinterface:1.0.0'
+    // Aligns kotlin-stdlib-jdk7/jdk8 from older transitive deps with kotlin-stdlib 1.8.
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.activity:activity:1.8.2'
+}

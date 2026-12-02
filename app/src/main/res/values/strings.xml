@@ -1,0 +1,58 @@
+<resources>
+    <string name="app_name">Face SDK Quickstart</string>
+    <string name="home_intro">Shows the Face SDK calls step by step. Each screen lists every call it makes and what the SDK returned.</string>
+    <string name="home_api">qsv   = QsvFace.create(context, license)\nfaces = qsv.detect(photo)\nlive  = qsv.checkLiveness(photo, face)\nt     = qsv.extractTemplate(photo, face)\nscore = FaceTemplate.verify(t1, t2)</string>
+    <string name="license_title">LICENSE</string>
+    <string name="license_checking">Checking…</string>
+    <string name="license_valid">Activated</string>
+    <string name="license_not_valid">Not activated</string>
+    <string name="verify_title">1:1 Verification</string>
+    <string name="verify_summary">Compare two photos: are they the same person?</string>
+    <string name="identify_title">1:N Identification</string>
+    <string name="identify_summary">Enroll a few faces, then find who is in a new photo.</string>
+
+    <string name="sdk_not_loaded">QsvFace.create(context, license) runs when the first photo is analyzed.</string>
+    <string name="sdk_loaded">QsvFace.create(context, license) → models loaded</string>
+    <string name="gallery">Gallery</string>
+    <string name="camera">Camera</string>
+    <string name="analyzing">Analyzing…</string>
+    <string name="live">Liveness: LIVE (%1$.2f ≥ %2$.2f)</string>
+    <string name="spoof">Liveness: SPOOF (%1$.2f &lt; %2$.2f)</string>
+    <string name="sdk_error">FaceException %1$s: %2$s</string>
+    <string name="image_error">The photo could not be opened.</string>
+
+    <!-- 1:1 verification -->
+    <string name="verify_intro">Choose a photo for each side. The app detects the face, checks liveness, extracts a template, and compares the two templates.</string>
+    <string name="photo1">Photo 1</string>
+    <string name="photo2">Photo 2</string>
+    <string name="photo1_empty">Choose photo 1.</string>
+    <string name="photo2_empty">Choose photo 2.</string>
+    <string name="verification">1:1 VERIFICATION</string>
+    <string name="verdict_waiting">Waiting for two faces</string>
+    <string name="verdict_waiting_detail">Both photos need exactly one face. Then FaceTemplate.verify(template1, template2) compares them.</string>
+    <string name="verdict_same">Same person</string>
+    <string name="verdict_different">Different people</string>
+    <string name="verdict_rule">%1$.2f %2$s threshold %3$.2f (set by the app)</string>
+    <string name="verdict_spoof_note">Note: at least one photo failed the liveness check.</string>
+
+    <!-- 1:N identification -->
+    <string name="identify_intro">1:N is built on 1:1: the new face\'s template is compared with every enrolled template using FaceTemplate.verify, and the highest score wins.</string>
+    <string name="step_enroll">1. Enroll faces</string>
+    <string name="step_identify">2. Identify a photo</string>
+    <string name="enroll_empty">Add photos with one face each. Their templates are kept for the search.</string>
+    <string name="person_name">Person %1$d</string>
+    <string name="enrolled_as">→ enrolled as %1$s</string>
+    <plurals name="enrolled_count">
+        <item quantity="one">%d person enrolled</item>
+        <item quantity="other">%d people enrolled</item>
+    </plurals>
+    <string name="identify_empty_status">Choose a photo to identify.</string>
+    <string name="identification">1:N IDENTIFICATION</string>
+    <string name="identify_waiting">Waiting for a photo</string>
+    <string name="identify_no_face">No single face to identify</string>
+    <string name="identify_empty">No one enrolled yet</string>
+    <string name="identify_empty_detail">Enroll at least one face in step 1.</string>
+    <string name="identify_unknown">Unknown person</string>
+    <string name="identify_more">… and %1$d more</string>
+    <string name="identify_rule">best %1$.2f %2$s threshold %3$.2f (set by the app)\n%4$d templates compared</string>
+</resources>
