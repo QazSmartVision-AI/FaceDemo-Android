@@ -56,19 +56,75 @@ Look under `app/build/outputs/apk/` or `demo/build/outputs/apk/` for the APK. If
 
 ## Use the Face SDK API in Java
 
-Basic and Pro expose the same detection, liveness and template comparison calls through `ai.qazsmartvision.facesdk`. The examples below use the Android library directly.
+Steps 1–4 prepare a photo for comparison. Step 5 is optional and requires Pro. Choose step 6 to compare two photos or step 7 to search an enrollment list.
 
-### Initialize the SDK
+The snippets use `android.graphics.Bitmap`, `java.util.List`, `java.util.Map` and classes from `ai.qazsmartvision.facesdk`. Run initialization and image analysis on a worker thread. Catch `FaceException` at the call site and use `error.code.name()` to report SDK failures separately from a negative match.
 
-On a worker thread, create one `QsvFace` instance and reuse it for subsequent photos. In the samples, Gradle supplies the selected variant's license through `BuildConfig.QSV_LICENSE`.
+### 1. Initialize with an Android license
 
 ```java
-QsvFace sdk = QsvFace.create(context.getApplicationContext(), BuildConfig.QSV_LICENSE);
+String license = BuildConfig.QSV_LICENSE;
+QsvFace sdk = QsvFace.create(context.getApplicationContext(), license);
 ```
 
-In QuickStart, call [`Sdk.get(context)`](app/src/main/java/ai/qazsmartvision/quickstart/Sdk.java) to reuse the instance the app already manages. In your own app, pass a license for your application ID and SDK edition. See [Runtime licenses](#runtime-licenses).
+Create the instance once and reuse it. The samples generate `BuildConfig.QSV_LICENSE` for the selected variant. In your own app, supply a license string scoped to your application ID and SDK edition. See [Runtime licenses](#runtime-licenses). In QuickStart, [`Sdk.get(context)`](app/src/main/java/ai/qazsmartvision/quickstart/Sdk.java) already initializes and caches the instance.
 
-### Compare two photos (1:1)
+### 2. Detect faces
+
+Pass a decoded, upright `Bitmap photo` to `detect`. For a single-person comparison, ask for another photo if the result is empty or contains multiple faces.
+
+```java
+List<Face> faces = sdk.detect(photo);
+if (faces.size() != 1) {
+    throw new IllegalArgumentException("Choose a photo with exactly one face.");
+}
+Face face = faces.get(0);
+```
+
+Handle this input error in the UI. Use the same bitmap and detected face together in steps 3–5.
+
+### 3. Check liveness
+
+```java
+LivenessResult liveness = sdk.checkLiveness(photo, face);
+boolean passesLiveness = liveness.score >= 0.76f;
+```
+
+QuickStart reports liveness separately from similarity. If your workflow requires liveness, stop on a failed check before enrolling or matching the photo.
+
+### 4. Extract a face template
+
+```java
+FaceTemplate template = sdk.extractTemplate(photo, face);
+```
+
+Repeat steps 2–4 for each photo. The resulting templates are the inputs to verification and identification. Treat them as sensitive biometric data.
+
+### 5. Analyze face attributes (Pro only)
+
+```java
+FaceAttributes attributes = sdk.analyzeAttributes(photo, face);
+double yaw = attributes.yaw;
+double pitch = attributes.pitch;
+double roll = attributes.roll;
+boolean wearingGlasses = attributes.hasGlasses() || attributes.hasSunglasses();
+```
+
+Keep the `FaceAttributes` import and this call in the `pro` source set. Attribute analysis needs only the photo and detected face. [Pro's Edition.java](app/src/pro/java/ai/qazsmartvision/quickstart/Edition.java) also reads estimated age, gender, mask, eye state and expression. Treat these outputs as estimates.
+
+### 6. Verify two faces (1:1)
+
+Given `FaceTemplate first` and `FaceTemplate second` from two photos, compare them directly.
+
+```java
+float similarity = FaceTemplate.verify(first, second);
+boolean matches = similarity >= 0.80f;
+```
+
+**A similarity match can pass even if liveness fails.** QuickStart's thresholds of **0.80** for similarity and **0.76** for liveness are sample settings. Evaluate them for your use case.
+
+<details>
+<summary>Complete QuickStart example for two photos</summary>
 
 The following example fits in QuickStart's `ai.qazsmartvision.quickstart` package. Call `PhotoComparison.compare(context, first, second)` on a worker thread with two decoded, upright Android bitmaps. Display the returned message on the UI thread.
 
@@ -109,25 +165,36 @@ final class PhotoComparison {
 }
 ```
 
-QuickStart uses **0.80** for similarity and **0.76** for liveness. These are sample settings. The example reports the two checks independently, so a match can appear even when a liveness check fails. If your workflow requires both, accept only when the similarity and both liveness scores meet your thresholds.
+</details>
 
-### Identify an enrolled person (1:N)
+### 7. Identify a face among enrolled people (1:N)
 
-1. At enrollment, extract a template from a single-face photo and associate it with the person's ID.
-2. Extract a template from the new photo. Call `FaceTemplate.verify(probe, enrolledTemplate)` for each enrolled person.
-3. Return the ID with the highest score only if it meets the match threshold. An empty list or a best score below the threshold yields no match.
-
-[QuickStart's identification example](app/src/main/java/ai/qazsmartvision/quickstart/IdentifyActivity.java) implements this search in the app. Treat stored templates as sensitive biometric data.
-
-### Analyze face attributes (Pro only)
-
-After detection, pass the bitmap and a face detected in that same bitmap to the Pro SDK.
+The app implements 1:N search by calling `FaceTemplate.verify` for each enrolled template. This example uses an in-memory map with one template per person. Create the map once, then add an ID and the template from step 4 at enrollment.
 
 ```java
-ai.qazsmartvision.facesdk.FaceAttributes attributes = sdk.analyzeAttributes(photo, face);
+Map<String, FaceTemplate> enrolled = new java.util.LinkedHashMap<>();
+enrolled.put("person-001", template);
 ```
 
-Keep this call in the `pro` source set so Basic builds compile. [Pro's Edition.java](app/src/pro/java/ai/qazsmartvision/quickstart/Edition.java) shows how to read head pose. [PhotoAnalysis.java](app/src/main/java/ai/qazsmartvision/quickstart/PhotoAnalysis.java) shows how both variants share the photo analysis steps.
+For a new photo, repeat steps 2–4 to obtain a `FaceTemplate probe`. Call `identify(probe, enrolled, 0.80f)` to use QuickStart's match threshold.
+
+```java
+static String identify(FaceTemplate probe, Map<String, FaceTemplate> enrolled,
+                       float threshold) {
+    String bestId = null;
+    float bestScore = Float.NEGATIVE_INFINITY;
+    for (Map.Entry<String, FaceTemplate> entry : enrolled.entrySet()) {
+        float score = FaceTemplate.verify(probe, entry.getValue());
+        if (score >= threshold && score > bestScore) {
+            bestScore = score;
+            bestId = entry.getKey();
+        }
+    }
+    return bestId;
+}
+```
+
+The helper returns `null` when the list is empty or no score meets the threshold. Ties keep the first highest-scoring ID. See [IdentifyActivity.java](app/src/main/java/ai/qazsmartvision/quickstart/IdentifyActivity.java) for ranked results and [PhotoAnalysis.java](app/src/main/java/ai/qazsmartvision/quickstart/PhotoAnalysis.java) for the shared image processing steps.
 
 ## Runtime licenses
 
