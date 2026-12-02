@@ -1,10 +1,12 @@
-# QazSmartVision.ai Face SDK for Android
+<img src="https://raw.githubusercontent.com/QazSmartVision-AI/FaceDemo-Android/3873f947be69381008c5ede9001c272928a2fc51/docs/qazsmartvision-logo.png" alt="QazSmartVision.ai" width="420">
+
+# FaceDemo for Android
 
 These two Java samples use the prebuilt Basic and Pro editions of the QazSmartVision.ai Face SDK.
 
 | Sample | What to try |
 | --- | --- |
-| [QuickStart](app/src/main/java/ai/qazsmartvision/quickstart) (`:app`) | Compare two photos (1:1 verification) or match a photo against enrolled people (1:N identification). |
+| [Quick Start(:app)](app/src/main/java/ai/qazsmartvision/quickstart) | Compare two photos (1:1 verification) or match a photo against enrolled people (1:N identification). |
 | [Face Demo](demo/src/main/java/ai/qazsmartvision/facedemo) (`:demo`) | Enroll people, review the enrollment list and identify faces using the live camera. |
 
 Start with [VerifyActivity.java](app/src/main/java/ai/qazsmartvision/quickstart/VerifyActivity.java) for a two-photo comparison. [IdentifyActivity.java](app/src/main/java/ai/qazsmartvision/quickstart/IdentifyActivity.java) shows how QuickStart uses pairwise comparisons to search an enrollment list.
