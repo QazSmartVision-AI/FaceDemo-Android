@@ -12,9 +12,23 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![On-device](https://img.shields.io/badge/runs-100%25%20on--device-success)
 
-[Sample apps](#sample-apps) · [SDK editions](#sdk-editions) · [Build and run](#build-and-run) · [Using the SDK](#using-the-sdk-in-your-app) · [Licenses](#licenses)
+[SDK highlights](#sdk-highlights) · [Sample apps](#sample-apps) · [SDK editions](#sdk-editions) · [Build and run](#build-and-run) · [Using the SDK](#using-the-sdk-in-your-app) · [Licenses](#licenses)
 
 </div>
+
+## SDK highlights
+
+- 🎯 **High accuracy.** Dedicated models for detection, landmarks, liveness and recognition.
+  Passive liveness works from a single image, so users don't have to blink or turn their head.
+- ⚡ **Fast.** Models load once, in a few hundred milliseconds. After that, each call runs in
+  real time on the phone, fast enough for the live camera.
+- 📦 **Small footprint.** The native library is about 3 MB per CPU architecture. With the models,
+  Face SDK adds about 27 MB to an app built for one architecture, and Face SDK Pro about 50 MB.
+- 🔒 **Private and offline.** Images and face templates never leave the device. There's no
+  server to run and no network connection to depend on.
+- 🧩 **Easy to integrate.** One AAR with no other dependencies, a small API that you call from
+  Kotlin or Java, and thread-safe calls.
+- 📱 **Wide device support.** Android 6.0 (API 23) or later, on 64-bit and 32-bit ARM devices.
 
 ## Sample apps
 
