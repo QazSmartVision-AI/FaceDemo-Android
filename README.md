@@ -102,7 +102,6 @@ From a terminal:
 
 ### Analyse face attributes (Pro only)
 
-
 | Field or method | Meaning |
 | --- | --- |
 | `yaw`, `pitch`, `roll` | Head pose in degrees. `yaw` is positive when the face turns toward the image's right, `pitch` when looking up, `roll` when tilted counterclockwise in the image. |
@@ -115,5 +114,46 @@ From a terminal:
 
 ## Licenses
 
-`QsvFace.create(context, license)` needs a license string (`QSVL1.…`). A license
+`QsvFace.create(context, license)` needs a license string (`QSVL1.…`).
 
+To get a license, please contact us:
+
+- Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
+- WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
+
+`create()` checks the license on the device, with no network call. If the license can't be
+used, `create()` throws a `FaceException` whose `code` says why:
+
+| `FaceException.code` | Cause |
+| --- | --- |
+| `LICENSE_INVALID` | The string is missing or malformed, the license is for another platform, or it doesn't cover this SDK edition. |
+| `LICENSE_APP_MISMATCH` | The license wasn't issued for this app's application ID. |
+| `LICENSE_EXPIRED` | The license's expiry date has passed. |
+
+### Licenses in the samples
+
+The license reaches `QsvFace.create` in three steps. In the Quickstart:
+
+1. `app/build.gradle` puts the license into a `BuildConfig` field. It uses the Gradle property
+   if it's set, and the bundled development license if not:
+
+   ```groovy
+   productFlavors {
+       basic {
+           buildConfigField 'String', 'QSV_LICENSE', groovy.json.JsonOutput.toJson(
+                   providers.gradleProperty('qsvQuickstartBasicLicense').orElse('QSVL1.…'))
+       }
+   }
+   ```
+
+2. Each flavor's `Edition.java` exposes it:
+
+   ```java
+   static final String LICENSE = BuildConfig.QSV_LICENSE;
+   ```
+
+3. `Sdk.java` passes it to the SDK, once, on a worker thread:
+
+   ```java
+   instance = QsvFace.create(context.getApplicationContext(), Edition.LICENSE);
+   ```
