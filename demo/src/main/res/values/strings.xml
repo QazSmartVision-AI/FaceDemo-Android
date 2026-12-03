@@ -49,7 +49,6 @@
     <string name="mask_absent">None</string>
     <string name="eyewear_none">None</string>
     <string name="eyewear_glasses">Glasses</string>
-    <string name="eyewear_sunglasses">Sunglasses</string>
     <string name="eyes_open">Open</string>
     <string name="eyes_closed">Closed</string>
     <string name="eyes_left_closed">Left closed</string>
