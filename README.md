@@ -1,23 +1,39 @@
-<img src="https://raw.githubusercontent.com/QazSmartVision-AI/FaceDemo-Android/3873f947be69381008c5ede9001c272928a2fc51/docs/qazsmartvision-logo.png" alt="QazSmartVision.ai" width="420">
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/QazSmartVision-AI/FaceDemo-Android/3873f947be69381008c5ede9001c272928a2fc51/docs/qazsmartvision-logo.png" alt="QazSmartVision.ai" width="360">
 
 # Face SDK — Android samples
 
-Sample apps for the **QazSmartVision Face SDK** for Android: on-device face detection, passive
-liveness detection and face recognition, plus face attribute analysis in **Face SDK Pro**.
-Everything runs on the device. No network connection is used.
+**On-device face detection, passive liveness and face recognition for Android.**<br>
+Face attribute analysis in **Face SDK Pro**. Everything runs on the device, with no network connection.
+
+![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B%20(API%2023)-3DDC84?logo=android&logoColor=white)
+![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-blue)
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
+![On-device](https://img.shields.io/badge/runs-100%25%20on--device-success)
+
+[Sample apps](#sample-apps) · [SDK editions](#sdk-editions) · [Build and run](#build-and-run) · [Using the SDK](#using-the-sdk-in-your-app) · [Licenses](#licenses)
+
+</div>
+
+## Sample apps
 
 This repository contains the prebuilt SDK libraries (`libs/`) and two sample projects. Each
-project builds a Basic and a Pro app:
+project builds a **Basic** and a **Pro** app.
 
-| App | Module · variant | Application ID | What it shows |
-| --- | --- | --- | --- |
-| Face SDK Quickstart | `app` · `basic` | `ai.qazsmartvision.quickstart` | The SDK calls step by step: 1:1 verification and 1:N identification. Every screen lists each call and what it returned. |
-| Face SDK Pro Quickstart | `app` · `pro` | `ai.qazsmartvision.quickstart.pro` | The same, plus `analyzeAttributes` for each photo. |
-| Face Demo | `demo` · `basic` | `ai.qazsmartvision.facedemo` | A product-style app: enroll faces from the gallery or the camera, identify from a photo or the live camera, and browse or delete enrolled faces. |
-| Face Demo Pro | `demo` · `pro` | `ai.qazsmartvision.facedemo.pro` | The same, plus face attributes on the enroll, identify and live camera screens. |
+- **Quickstart** (`app` module): the SDK calls step by step, with 1:1 verification and 1:N
+  identification. Every screen lists each call and what it returned. **Start here to learn the API.**
+- **Face Demo** (`demo` module): a product-style app. Enroll faces from the gallery or the
+  camera, identify from a photo or the live camera, and browse or delete enrolled faces.
+  **Use it to try the SDK the way an end user would.**
 
-Start with the **Quickstart** to learn the API. Use **Face Demo** to try the SDK the way an
-end user would.
+The Pro apps add face attributes: `analyzeAttributes` for each photo in the Quickstart, and
+attributes on the enroll, identify and live camera screens in Face Demo.
+
+| Application ID | Basic (`basic` variant) | Pro (`pro` variant) |
+| --- | --- | --- |
+| **Quickstart** | `ai.qazsmartvision.quickstart` | `ai.qazsmartvision.quickstart.pro` |
+| **Face Demo** | `ai.qazsmartvision.facedemo` | `ai.qazsmartvision.facedemo.pro` |
 
 ## SDK editions
 
@@ -36,8 +52,11 @@ using `FaceTemplate.verify` and keep the best scores. Both sample projects show 
 
 - Android Studio with JDK 17 and Android SDK 34
 - An Android device or emulator image with an **ARM** CPU (`arm64-v8a` or `armeabi-v7a`),
-  Android 6.0 (API 23) or later. The SDK has no x86 libraries, so standard x86_64 emulator
-  images can't run it.
+  Android 6.0 (API 23) or later
+
+> [!NOTE]
+> The SDK has no x86 libraries, so standard x86_64 emulator images can't run it. Use a real
+> device or an ARM emulator image.
 
 ## Build and run
 
@@ -116,10 +135,11 @@ From a terminal:
 
 `QsvFace.create(context, license)` needs a license string (`QSVL1.…`).
 
-To get a license, please contact us:
-
-- Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
-- WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
+> [!IMPORTANT]
+> **To get a license, please contact us:**
+>
+> 📧 Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)<br>
+> 💬 WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
 
 `create()` checks the license on the device, with no network call. If the license can't be
 used, `create()` throws a `FaceException` whose `code` says why:
