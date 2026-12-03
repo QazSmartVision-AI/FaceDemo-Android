@@ -9,7 +9,7 @@ Face attribute analysis in **Face SDK Pro**. Everything runs on the device, with
 
 ![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B%20(API%2023)-3DDC84?logo=android&logoColor=white)
 ![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-blue)
-![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![On-device](https://img.shields.io/badge/runs-100%25%20on--device-success)
 
 [Sample apps](#sample-apps) · [SDK editions](#sdk-editions) · [Build and run](#build-and-run) · [Using the SDK](#using-the-sdk-in-your-app) · [Licenses](#licenses)
@@ -50,7 +50,7 @@ using `FaceTemplate.verify` and keep the best scores. Both sample projects show 
 
 ## Requirements
 
-- Android Studio with JDK 17 and Android SDK 34
+- Android Studio with JDK 17 and Android SDK 34. The samples are written in Kotlin 2.2.
 - An Android device or emulator image with an **ARM** CPU (`arm64-v8a` or `armeabi-v7a`),
   Android 6.0 (API 23) or later
 
@@ -74,7 +74,7 @@ From a terminal:
 ## Using the SDK in your app
 
 1. Copy the AAR for your edition into your project, for example `libs/`, and add it as a
-   dependency. The AAR has no other dependencies.
+   dependency. The AAR has no other dependencies, and its API works from Kotlin and Java.
 
    ```groovy
    android {
@@ -90,33 +90,33 @@ From a terminal:
 2. Create one `QsvFace` and reuse it. `create()` checks the license and loads the models, which
    takes a few hundred milliseconds, so call it and the analysis methods off the main thread.
 
-   ```java
-   QsvFace qsv = QsvFace.create(context, license);       // throws FaceException
+   ```kotlin
+   val qsv = QsvFace.create(context, license)            // throws FaceException
 
-   List<Face> faces = qsv.detect(bitmap);                // largest face first
-   Face face = faces.get(0);
+   val faces = qsv.detect(bitmap)                        // largest face first
+   val face = faces[0]
 
-   LivenessResult liveness = qsv.checkLiveness(bitmap, face);
-   boolean live = liveness.score >= 0.76f;               // your threshold
+   val liveness = qsv.checkLiveness(bitmap, face)
+   val live = liveness.score >= 0.76f                    // your threshold
 
-   FaceTemplate template = qsv.extractTemplate(bitmap, face);
-   float score = FaceTemplate.verify(template, enrolledTemplate);
-   boolean samePerson = score >= 0.80f;                  // your threshold
+   val template = qsv.extractTemplate(bitmap, face)
+   val score = FaceTemplate.verify(template, enrolledTemplate)
+   val samePerson = score >= 0.80f                       // your threshold
 
    // Face SDK Pro only
-   FaceAttributes attributes = qsv.analyzeAttributes(bitmap, face);
-   float yaw = attributes.yaw;                           // degrees
-   int age = Math.round(attributes.ageYears);
+   val attributes = qsv.analyzeAttributes(bitmap, face)
+   val yaw = attributes.yaw                              // degrees
+   val age = attributes.ageYears.roundToInt()
 
-   qsv.close();                                          // when you no longer need it
+   qsv.close()                                           // when you no longer need it
    ```
 
 - **Images.** Pass an upright `Bitmap`: apply the EXIF rotation and the camera frame rotation
-  first. The samples' `Images.java` shows how.
+  first. The samples' `Images.kt` shows how.
 - **Scores.** The SDK returns scores. Your app chooses the thresholds. The samples use 0.76 for
-  liveness and 0.80 for a match (`Sdk.java` in the Quickstart, `Config.java` in Face Demo).
+  liveness and 0.80 for a match (`Sdk.kt` in the Quickstart, `Config.kt` in Face Demo).
 - **Storing templates.** Save them with `template.toByteArray()` and load them with
-  `FaceTemplate.fromByteArray(bytes)`. Face Demo stores enrolled faces this way in `FaceStore.java`.
+  `FaceTemplate.fromByteArray(bytes)`. Face Demo stores enrolled faces this way in `FaceStore.kt`.
 - **Threads.** `QsvFace` is thread-safe. Calls run one at a time.
 
 ### Analyse face attributes (Pro only)
@@ -128,21 +128,25 @@ From a terminal:
 | `gender`, `femaleScore` | `FEMALE` or `MALE` at a 0.5 threshold, and the score behind it |
 | `hasMask()`, `maskScore` | Face mask |
 | `hasGlasses()`, `hasSunglasses()`, `glassesScore`, `sunglassesScore` | Eyewear of any kind; sunglasses |
-| `isImageLeftEyeOpen()`, `isImageRightEyeOpen()` and closure scores | Eye state. Left and right refer to the input image, not the person. |
+| `isImageLeftEyeOpen`, `isImageRightEyeOpen` and closure scores | Eye state. Left and right refer to the input image, not the person. |
 | `emotion`, `emotionScore(Emotion)` | Most likely expression: `ANGRY`, `DISGUSTED`, `SCARED`, `HAPPY`, `NEUTRAL`, `SAD` or `SURPRISED`, and the score for each |
 
 ## Licenses
 
-`QsvFace.create(context, license)` needs a license string (`QSVL1.…`).
+The SDK needs a license to run. You pass it to `QsvFace.create(context, license)` as a string
+that starts with `QSVL1.`. Each license is issued for your app's application ID and one SDK
+edition, Face SDK or Face SDK Pro. The sample apps include development licenses, so they run
+as soon as you build them.
 
 > [!IMPORTANT]
-> **To get a license, please contact us:**
+> **Get a license for your app.** Contact us and include your app's application ID and the
+> edition you need (Face SDK or Face SDK Pro).
 >
-> 📧 Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)<br>
-> 💬 WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
+> - Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
+> - WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
 
-`create()` checks the license on the device, with no network call. If the license can't be
-used, `create()` throws a `FaceException` whose `code` says why:
+The license is checked on the device, with no network call. If it can't be used, `create()`
+throws a `FaceException` whose `code` says why:
 
 | `FaceException.code` | Cause |
 | --- | --- |
@@ -166,14 +170,14 @@ The license reaches `QsvFace.create` in three steps. In the Quickstart:
    }
    ```
 
-2. Each flavor's `Edition.java` exposes it:
+2. Each flavor's `Edition` object exposes it:
 
-   ```java
-   static final String LICENSE = BuildConfig.QSV_LICENSE;
+   ```kotlin
+   val LICENSE = BuildConfig.QSV_LICENSE
    ```
 
-3. `Sdk.java` passes it to the SDK, once, on a worker thread:
+3. `Sdk.kt` passes it to the SDK, once, on a worker thread:
 
-   ```java
-   instance = QsvFace.create(context.getApplicationContext(), Edition.LICENSE);
+   ```kotlin
+   instance ?: QsvFace.create(context.applicationContext, Edition.LICENSE).also { instance = it }
    ```
