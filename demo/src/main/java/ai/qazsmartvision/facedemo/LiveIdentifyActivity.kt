@@ -1,7 +1,9 @@
 package ai.qazsmartvision.facedemo
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
@@ -16,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -30,9 +33,13 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 
 /**
- * Real-time 1:N identification. For every camera frame with exactly one face it runs
- * liveness, extracts a template and searches the enrolled faces. Scores are smoothed over a
- * few frames so the result does not flicker.
+ * Real-time 1:N identification. For every camera frame with exactly one face it checks
+ * liveness, extracts a template and searches the enrolled faces. Scores are smoothed over a few
+ * frames so the result does not flicker.
+ *
+ * Two modes: "Real-time" keeps analyzing and updating the result; "Stop on match" stops once a
+ * live face is identified as an enrolled person and opens [LiveMatchActivity] with the captured
+ * and enrolled faces. "Scan again" there resumes analysis; "Done" closes this screen too.
  */
 class LiveIdentifyActivity : AppCompatActivity() {
     private val analysisExecutor = Executors.newSingleThreadExecutor()
@@ -52,11 +59,29 @@ class LiveIdentifyActivity : AppCompatActivity() {
     private lateinit var panelTitle: TextView
     private lateinit var panelDetail: TextView
     private lateinit var panelLiveness: TextView
+    private lateinit var panelSharpness: TextView
     private lateinit var panelAttributes: View
     private lateinit var hint: TextView
     private lateinit var stats: TextView
+    private lateinit var modeRealtime: TextView
+    private lateinit var modeStop: TextView
     private var cameraProvider: ProcessCameraProvider? = null
     private var useFront = true
+
+    /** "Stop on match" mode; read by the analyzer. */
+    @Volatile private var stopOnMatch = true
+    /** True while a match is shown; frames are skipped. Set on analysisExecutor, cleared there too. */
+    @Volatile private var holding = false
+    /**
+     * When the camera last opened (elapsedRealtime), or 0 once its frames are bright enough.
+     * Right after opening, auto exposure starts dark; those frames are skipped (see [analyze]).
+     */
+    @Volatile private var warmingUpSince = 0L
+    /** Bumped by [resume] on the UI thread, so a match found before it is not shown after it. */
+    @Volatile private var session = 0
+    private val matchScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == LiveMatchActivity.RESULT_DONE) finish() else resume()
+    }
 
     // Used only on analysisExecutor.
     private val votes = ArrayDeque<String>()
@@ -76,16 +101,22 @@ class LiveIdentifyActivity : AppCompatActivity() {
         panelTitle = findViewById(R.id.panel_title)
         panelDetail = findViewById(R.id.panel_detail)
         panelLiveness = findViewById(R.id.panel_liveness)
+        panelSharpness = findViewById(R.id.panel_sharpness)
         panelAttributes = findViewById(R.id.attributes)
         hint = findViewById(R.id.hint)
         stats = findViewById(R.id.stats)
+        modeRealtime = findViewById(R.id.mode_realtime)
+        modeStop = findViewById(R.id.mode_stop)
         findViewById<View>(R.id.close).setOnClickListener { finish() }
         findViewById<View>(R.id.switch_camera).setOnClickListener {
             useFront = !useFront
-            analysisExecutor.execute(::resetTracking)
-            boxes.clear()
+            resume()
             bindCamera()
         }
+        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        setMode(prefs.getBoolean(STOP_ON_MATCH, true))
+        modeRealtime.setOnClickListener { setMode(false) }
+        modeStop.setOnClickListener { setMode(true) }
         panel.visibility = View.GONE
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -99,6 +130,26 @@ class LiveIdentifyActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(USE_FRONT, useFront)
+    }
+
+    /** Switches mode, remembers it and, when leaving "Stop on match", drops a held result. */
+    private fun setMode(stop: Boolean) {
+        stopOnMatch = stop
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(STOP_ON_MATCH, stop).apply()
+        for ((option, selected) in listOf(modeRealtime to !stop, modeStop to stop)) {
+            option.isSelected = selected
+            option.backgroundTintList = ColorStateList.valueOf(if (selected) 0xFFFFFFFF.toInt() else 0)
+            option.setTextColor(if (selected) color(R.color.brand_primary) else 0xFFFFFFFF.toInt())
+        }
+        if (!stop) resume()
+    }
+
+    /** Clears the shown result and starts analyzing again (earlier votes and liveness are kept). */
+    private fun resume() {
+        session++
+        boxes.clear()
+        panel.visibility = View.GONE
+        analysisExecutor.execute { holding = false }
     }
 
     private fun startCamera() {
@@ -126,13 +177,14 @@ class LiveIdentifyActivity : AppCompatActivity() {
         } catch (error: Exception) {
             Log.w(TAG, "Camera information unavailable.", error)
         }
-        // Preview and analysis share 4:3 so boxes line up with the preview.
+        // Preview and analysis share 16:9 so boxes line up with the preview. Analysis at 1280x720
+        // gives faces enough pixels for a meaningful sharpness score.
         val previewSize = ResolutionSelector.Builder()
-            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
             .build()
         val analysisSize = ResolutionSelector.Builder()
-            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
-            .setResolutionStrategy(ResolutionStrategy(Size(640, 480),
+            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+            .setResolutionStrategy(ResolutionStrategy(Size(1280, 720),
                 ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
             .build()
         val preview = Preview.Builder().setResolutionSelector(previewSize).build()
@@ -146,7 +198,12 @@ class LiveIdentifyActivity : AppCompatActivity() {
         analysis.setAnalyzer(analysisExecutor) { image -> analyze(image, mirrored) }
         provider.unbindAll()
         try {
-            provider.bindToLifecycle(this, selector, preview, analysis)
+            val camera = provider.bindToLifecycle(this, selector, preview, analysis)
+            // The camera also reopens when this screen comes back (for example after a match).
+            camera.cameraInfo.cameraState.removeObservers(this)
+            camera.cameraInfo.cameraState.observe(this) { state ->
+                if (state.type == CameraState.Type.OPEN) warmingUpSince = SystemClock.elapsedRealtime()
+            }
         } catch (error: IllegalArgumentException) {
             cameraFailed()
         } catch (error: IllegalStateException) {
@@ -161,9 +218,29 @@ class LiveIdentifyActivity : AppCompatActivity() {
 
     /** Runs on analysisExecutor for every frame. */
     private fun analyze(image: ImageProxy, mirrored: Boolean) {
+        if (holding) {
+            image.close()
+            return
+        }
         val start = SystemClock.elapsedRealtime()
+        val frameSession = session
         val frame = image.use { Images.upright(it.toBitmap(), it.imageInfo.rotationDegrees) }
         try {
+            // Just after the camera opens, skip frames until auto exposure has brightened them
+            // (at most WARM_UP_MS, so a dark room is still analyzed).
+            val warmingUp = warmingUpSince
+            if (warmingUp != 0L) {
+                if (Images.meanBrightness(frame) < DARK_FRAME_LEVEL && start - warmingUp < WARM_UP_MS) {
+                    post(start) {
+                        boxes.clear()
+                        panel.visibility = View.GONE
+                        hint.visibility = View.VISIBLE
+                        hint.setText(R.string.live_hint_warming_up)
+                    }
+                    return
+                }
+                warmingUpSince = 0L
+            }
             val app = FaceDemoApp.from(this)
             val qsv = app.face()
             val store = app.store()
@@ -172,7 +249,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
             val height = frame.height
 
             if (faces.size != 1) {
-                resetTracking()
                 val plain = faces.map { FaceBoxView.Box(it.bounds(), color(R.color.brand_accent), null) }
                 val hintText = if (faces.isEmpty()) R.string.live_hint_no_face else R.string.live_hint_many
                 post(start) {
@@ -212,6 +288,7 @@ class LiveIdentifyActivity : AppCompatActivity() {
                 decided = decided != null,
                 live = live,
                 livenessScore = smoothedLiveness,
+                sharpness = face.sharpness,
                 bestScore = bestScore,
                 person = person,
                 thumbnail = thumbnail,
@@ -225,7 +302,23 @@ class LiveIdentifyActivity : AppCompatActivity() {
                 else -> getString(R.string.live_label_checking) to color(R.color.brand_bright)
             }
             val labelled = listOf(FaceBoxView.Box(face.bounds(), boxColor, label))
+            // In "Stop on match" mode, a live enrolled match ends analysis and opens the result.
+            // This frame must match the decided person by itself, so the result shows a frame that
+            // was recognized (not one carried by earlier votes, such as a dark frame).
+            val frameMatches = best != null && best.id == decided && best.score >= Config.MATCH_THRESHOLD
+            val match = if (stopOnMatch && live && person != null && frameMatches) {
+                holding = true
+                LiveMatchActivity.Match(Images.cropFace(frame, face.bounds(), 320, mirrored), person!!,
+                    bestScore, smoothedLiveness, face.sharpness, attributes, mirrored)
+            } else null
             post(start) {
+                if (match != null) {
+                    if (frameSession == session && !isFinishing) {
+                        matchScreen.launch(LiveMatchActivity.intent(this, match))
+                    } else {
+                        match.faceCrop.recycle()
+                    }
+                }
                 boxes.showBoxes(labelled, width, height, mirrored)
                 hint.visibility = View.GONE
                 showPanel(result, mirrored)
@@ -243,6 +336,8 @@ class LiveIdentifyActivity : AppCompatActivity() {
         val decided: Boolean,
         val live: Boolean,
         val livenessScore: Float,
+        /** Face sharpness (OFIQ, 0..100) from detection, for this frame. */
+        val sharpness: Float,
         val bestScore: Float,
         val person: Person?,
         val thumbnail: Bitmap?,
@@ -254,6 +349,7 @@ class LiveIdentifyActivity : AppCompatActivity() {
         panelLiveness.text = getString(if (result.live) R.string.liveness_live else R.string.liveness_spoof,
             result.livenessScore)
         panelLiveness.setTextColor(color(if (result.live) R.color.camera_live else R.color.camera_spoof))
+        panelSharpness.text = getString(R.string.sharpness, result.sharpness)
         Ui.showAttributes(panelAttributes, result.attributes, mirrored)
         val person = result.person
         when {
@@ -327,12 +423,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
         return null
     }
 
-    /** Called when the tracked face is lost, so a new person starts fresh. */
-    private fun resetTracking() {
-        votes.clear()
-        smoothedLiveness = -1f
-    }
-
     private fun thumbnail(person: Person): Bitmap? =
         thumbnails[person.id] ?: BitmapFactory.decodeFile(person.thumbnail.path)?.also {
             thumbnails[person.id] = it
@@ -348,12 +438,18 @@ class LiveIdentifyActivity : AppCompatActivity() {
     private companion object {
         const val TAG = "LiveIdentify"
         const val USE_FRONT = "useFront"
+        const val PREFS = "live_identify"
+        const val STOP_ON_MATCH = "stopOnMatch"
         /** Frames that vote on the identity. */
         const val VOTE_WINDOW = 5
         /** Votes needed before a name (or "unknown") is shown. */
         const val VOTES_NEEDED = 3
         /** Weight of the newest liveness score in the running average. */
         const val LIVENESS_SMOOTHING = 0.4f
+        /** Frames darker than this (mean brightness, 0..255) are skipped while the camera warms up. */
+        const val DARK_FRAME_LEVEL = 40
+        /** The longest the camera warm-up waits for a bright enough frame. */
+        const val WARM_UP_MS = 2000L
         const val UNKNOWN = ""
     }
 }

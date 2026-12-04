@@ -28,7 +28,9 @@ class MainActivity : AppCompatActivity() {
 
     private val capture = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
-        if (result.resultCode == RESULT_OK && uri != null) open(uri)
+        if (result.resultCode == RESULT_OK && uri != null) {
+            open(uri, result.data?.getBooleanExtra(CaptureActivity.EXTRA_MIRRORED, false) ?: false)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,10 +132,12 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun open(uri: Uri) {
+    /** Opens the photo for the pending action; mirrored is true for a front camera photo. */
+    private fun open(uri: Uri, mirrored: Boolean = false) {
         val action = pending ?: return
         val target = if (action == Action.ENROLL) EnrollActivity::class.java else IdentifyActivity::class.java
-        startActivity(Intent(this, target).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        startActivity(Intent(this, target).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .putExtra(CaptureActivity.EXTRA_MIRRORED, mirrored))
     }
 
     private companion object {

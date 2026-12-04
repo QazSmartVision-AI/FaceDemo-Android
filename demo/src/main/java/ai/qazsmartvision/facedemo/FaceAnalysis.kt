@@ -12,6 +12,8 @@ internal class FaceAnalysis private constructor(
     val faceCount: Int,
     val faceCrop: Bitmap? = null,
     val liveness: LivenessResult? = null,
+    /** Face sharpness (OFIQ, 0..100) from detection. */
+    val sharpness: Float? = null,
     val template: FaceTemplate? = null,
     /** Face attributes (Face Demo Pro only; null in Face Demo). */
     val attributes: AttributeInfo? = null,
@@ -22,9 +24,12 @@ internal class FaceAnalysis private constructor(
         get() = liveness != null && liveness.score >= Config.LIVENESS_THRESHOLD
 
     companion object {
-        /** Runs on a worker thread. The photo must contain exactly one face to be analyzed. */
+        /**
+         * Runs on a worker thread. The photo must contain exactly one face to be analyzed.
+         * mirrorCrop flips the face crop left-right (a front camera photo, shown like the preview).
+         */
         @Throws(FaceException::class)
-        fun run(qsv: QsvFace, image: Bitmap): FaceAnalysis {
+        fun run(qsv: QsvFace, image: Bitmap, mirrorCrop: Boolean = false): FaceAnalysis {
             val faces = qsv.detect(image)
             if (faces.isEmpty()) return FaceAnalysis(Status.NO_FACE, 0)
             if (faces.size > 1) return FaceAnalysis(Status.MULTIPLE_FACES, faces.size)
@@ -32,8 +37,8 @@ internal class FaceAnalysis private constructor(
             val liveness = qsv.checkLiveness(image, face)
             val template = qsv.extractTemplate(image, face)
             val attributes = Edition.analyzeAttributes(qsv, image, face)
-            val crop = Images.cropFace(image, face.bounds(), 320)
-            return FaceAnalysis(Status.OK, 1, crop, liveness, template, attributes)
+            val crop = Images.cropFace(image, face.bounds(), 320, mirrorCrop)
+            return FaceAnalysis(Status.OK, 1, crop, liveness, face.sharpness, template, attributes)
         }
     }
 }

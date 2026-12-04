@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen sizes for shorter phones (under 720dp tall); values-h720dp has the roomier ones. -->
+<resources>
+    <dimen name="home_header_padding_top">16dp</dimen>
+    <dimen name="home_header_padding_bottom">24dp</dimen>
+    <dimen name="home_title_margin_top">18dp</dimen>
+    <dimen name="home_title_size">28sp</dimen>
+    <dimen name="home_tagline_size">14sp</dimen>
+    <dimen name="home_tagline_line_height">20sp</dimen>
+    <dimen name="home_list_padding">16dp</dimen>
+    <dimen name="home_card_padding">18dp</dimen>
+    <dimen name="home_card_gap">10dp</dimen>
+    <dimen name="home_icon_size">48dp</dimen>
+    <dimen name="home_icon_padding">12dp</dimen>
+    <dimen name="home_icon_text_gap">14dp</dimen>
+</resources>

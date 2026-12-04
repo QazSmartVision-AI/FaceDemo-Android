@@ -19,10 +19,18 @@
     <string name="source_gallery">Choose from gallery</string>
     <string name="source_live_camera">Live camera</string>
     <string name="live_hint_no_face">Look at the camera</string>
+    <string name="live_hint_warming_up">Adjusting to the light…</string>
     <string name="live_hint_many">Only one face at a time, please</string>
     <string name="live_label_checking">Identifying…</string>
     <string name="live_label_spoof">Spoof</string>
     <string name="live_checking_detail">Hold still for a moment.</string>
+    <string name="live_mode_realtime">Real-time</string>
+    <string name="live_mode_stop">Stop on match</string>
+    <string name="live_scan_again">Scan again</string>
+    <string name="sharpness">Sharpness · %1$.0f</string>
+    <string name="live_match_title">Person identified</string>
+    <string name="live_match_captured">Camera</string>
+    <string name="live_match_enrolled">Enrolled</string>
     <string name="live_unknown_detail">Closest score %1$.2f (threshold %2$.2f)</string>
 
     <string name="capture_hint_no_face">Look at the camera</string>

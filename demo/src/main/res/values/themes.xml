@@ -44,6 +44,11 @@
         <item name="contentPadding">20dp</item>
     </style>
 
+    <!-- Home screen cards: padding follows the screen height (values-h720dp). -->
+    <style name="FaceDemo.HomeCard" parent="FaceDemo.Card">
+        <item name="contentPadding">@dimen/home_card_padding</item>
+    </style>
+
     <style name="FaceDemo.Pill" parent="">
         <item name="android:background">@drawable/pill</item>
         <item name="android:paddingStart">12dp</item>
@@ -52,6 +57,20 @@
         <item name="android:paddingBottom">6dp</item>
         <item name="android:drawablePadding">6dp</item>
         <item name="android:gravity">center_vertical</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <!-- One option of the live camera's mode switch; the selected one gets a white pill. -->
+    <style name="FaceDemo.ModeOption" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:background">@drawable/pill</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
         <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
     </style>
 

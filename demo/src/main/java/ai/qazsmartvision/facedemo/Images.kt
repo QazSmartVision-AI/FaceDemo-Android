@@ -74,17 +74,38 @@ internal object Images {
     }
 
     /** Returns a square crop around the face, with margin, scaled to size x size. */
-    fun cropFace(image: Bitmap, face: RectF, size: Int): Bitmap {
+    fun cropFace(image: Bitmap, face: RectF, size: Int, mirror: Boolean = false): Bitmap {
         val side = max(face.width(), face.height()) * 1.6f
         // Keep the square inside the image.
         val edge = min(side.roundToInt(), min(image.width, image.height))
         val left = max(0, min((face.centerX() - side / 2).roundToInt(), image.width - edge))
         val top = max(0, min((face.centerY() - side / 2).roundToInt(), image.height - edge))
         val crop = Bitmap.createBitmap(image, left, top, edge, edge)
-        val scaled = Bitmap.createScaledBitmap(crop, size, size, true)
+        val scaled = if (mirror) {
+            // Flipped left-right, as the front camera preview shows it.
+            val transform = Matrix().apply { setScale(-size.toFloat() / edge, size.toFloat() / edge) }
+            Bitmap.createBitmap(crop, 0, 0, edge, edge, transform, true)
+        } else {
+            Bitmap.createScaledBitmap(crop, size, size, true)
+        }
         if (crop != image && scaled != crop) crop.recycle()
         // The caller recycles the input after analysis. Android may return it for a full crop.
         return if (scaled == image) image.copy(Bitmap.Config.ARGB_8888, false) else scaled
+    }
+
+    /** Mean brightness (luma, 0..255) of the image, sampled on a 64 x 48 grid. */
+    fun meanBrightness(image: Bitmap): Int {
+        val columns = 64
+        val rows = 48
+        var sum = 0L
+        for (j in 0 until rows) {
+            val y = (j * 2 + 1) * image.height / (rows * 2)
+            for (i in 0 until columns) {
+                val c = image.getPixel((i * 2 + 1) * image.width / (columns * 2), y)
+                sum += (299 * ((c shr 16) and 0xFF) + 587 * ((c shr 8) and 0xFF) + 114 * (c and 0xFF)) / 1000
+            }
+        }
+        return (sum / (columns * rows)).toInt()
     }
 
     /** Rotates a camera bitmap upright; the result is unmirrored, as the SDK expects. */

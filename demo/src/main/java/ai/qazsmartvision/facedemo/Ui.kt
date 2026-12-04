@@ -14,11 +14,14 @@ import kotlin.math.roundToInt
 /** Small shared UI helpers. */
 internal object Ui {
     /** Shows "Live 0.95" or "Spoof 0.31" in green or red on a pill-shaped label. */
-    fun showLiveness(label: TextView, liveness: LivenessResult) {
+    fun showLiveness(label: TextView, liveness: LivenessResult) = showLiveness(label, liveness.score)
+
+    /** Shows "Live 0.95" or "Spoof 0.31" for a liveness score. */
+    fun showLiveness(label: TextView, score: Float) {
         val context = label.context
-        val live = liveness.score >= Config.LIVENESS_THRESHOLD
+        val live = score >= Config.LIVENESS_THRESHOLD
         label.text = context.getString(if (live) R.string.liveness_live else R.string.liveness_spoof,
-            liveness.score)
+            score)
         label.setCompoundDrawablesRelativeWithIntrinsicBounds(
             if (live) R.drawable.ic_verified else R.drawable.ic_error, 0, 0, 0)
         val color = ContextCompat.getColor(context, if (live) R.color.live else R.color.spoof)

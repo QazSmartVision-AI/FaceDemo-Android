@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen sizes for taller phones. -->
+<resources>
+    <dimen name="home_header_padding_top">18dp</dimen>
+    <dimen name="home_header_padding_bottom">24dp</dimen>
+    <dimen name="home_title_margin_top">16dp</dimen>
+    <dimen name="home_title_size">36sp</dimen>
+    <dimen name="home_tagline_size">16sp</dimen>
+    <dimen name="home_tagline_line_height">22sp</dimen>
+    <dimen name="home_list_padding">20dp</dimen>
+    <dimen name="home_card_padding">20dp</dimen>
+    <dimen name="home_card_gap">12dp</dimen>
+    <dimen name="home_icon_size">52dp</dimen>
+    <dimen name="home_icon_padding">13dp</dimen>
+    <dimen name="home_icon_text_gap">16dp</dimen>
+</resources>

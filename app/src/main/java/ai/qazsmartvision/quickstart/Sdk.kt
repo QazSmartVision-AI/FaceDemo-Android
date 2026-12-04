@@ -10,7 +10,7 @@ import ai.qazsmartvision.facesdk.QsvFace
  */
 internal object Sdk {
     /** The SDK returns scores; the app decides. Live when LivenessResult.score >= this. */
-    const val LIVENESS_THRESHOLD = 0.76f
+    const val LIVENESS_THRESHOLD = 0.5f
     /** Same person when FaceTemplate.verify(a, b) >= this. */
     const val MATCH_THRESHOLD = 0.80f
 

@@ -178,6 +178,7 @@ class CaptureActivity : AppCompatActivity() {
         val capture = imageCapture ?: return
         if (capturing) return
         capturing = true
+        val front = useFront
         setShutterEnabled(false)
         hint.setText(R.string.capture_hint_saving)
         capture.takePicture(analysisExecutor, object : ImageCapture.OnImageCapturedCallback() {
@@ -195,7 +196,7 @@ class CaptureActivity : AppCompatActivity() {
                     image.close()
                 }
                 runOnUiThread {
-                    setResult(RESULT_OK, Intent().setData(Uri.fromFile(file)))
+                    setResult(RESULT_OK, Intent().setData(Uri.fromFile(file)).putExtra(EXTRA_MIRRORED, front))
                     finish()
                 }
             }
@@ -233,8 +234,13 @@ class CaptureActivity : AppCompatActivity() {
         analysisExecutor.shutdown()
     }
 
-    private companion object {
-        const val TAG = "Capture"
-        const val USE_FRONT = "useFront"
+    internal companion object {
+        /**
+         * Result extra: true for a front camera photo. The photo itself is unmirrored, as the SDK
+         * expects; screens show its face crop mirrored, like the preview.
+         */
+        const val EXTRA_MIRRORED = "mirrored"
+        private const val TAG = "Capture"
+        private const val USE_FRONT = "useFront"
     }
 }

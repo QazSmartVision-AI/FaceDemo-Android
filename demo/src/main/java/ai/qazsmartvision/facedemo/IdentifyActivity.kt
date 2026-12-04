@@ -43,11 +43,12 @@ class IdentifyActivity : AppCompatActivity() {
     private fun identify(uri: Uri) {
         showOnly(progress)
         val app = FaceDemoApp.from(this)
+        val mirrored = intent.getBooleanExtra(CaptureActivity.EXTRA_MIRRORED, false)
         app.worker.execute {
             try {
                 val image = Images.decode(this, uri, Config.MAX_IMAGE_EDGE)
                 val result = try {
-                    FaceAnalysis.run(app.face(), image)
+                    FaceAnalysis.run(app.face(), image, mirrored)
                 } finally {
                     image.recycle()
                 }
@@ -86,7 +87,9 @@ class IdentifyActivity : AppCompatActivity() {
         showOnly(content)
         findViewById<ImageView>(R.id.probe).setImageBitmap(result.faceCrop)
         result.liveness?.let { Ui.showLiveness(findViewById(R.id.liveness), it) }
-        Ui.showAttributes(findViewById(R.id.attributes), result.attributes)
+        result.sharpness?.let { findViewById<TextView>(R.id.sharpness).text = getString(R.string.sharpness, it) }
+        Ui.showAttributes(findViewById(R.id.attributes), result.attributes,
+            intent.getBooleanExtra(CaptureActivity.EXTRA_MIRRORED, false))
 
         val match = findViewById<ImageView>(R.id.match)
         val title = findViewById<TextView>(R.id.result_title)

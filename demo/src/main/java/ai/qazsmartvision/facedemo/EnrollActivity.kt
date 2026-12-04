@@ -62,11 +62,12 @@ class EnrollActivity : AppCompatActivity() {
     private fun analyze(uri: Uri) {
         showOnly(progress)
         val app = FaceDemoApp.from(this)
+        val mirrored = intent.getBooleanExtra(CaptureActivity.EXTRA_MIRRORED, false)
         app.worker.execute {
             try {
                 val image = Images.decode(this, uri, Config.MAX_IMAGE_EDGE)
                 val result = try {
-                    FaceAnalysis.run(app.face(), image)
+                    FaceAnalysis.run(app.face(), image, mirrored)
                 } finally {
                     image.recycle()
                 }
@@ -101,7 +102,9 @@ class EnrollActivity : AppCompatActivity() {
         showOnly(content)
         face.setImageBitmap(result.faceCrop)
         result.liveness?.let { Ui.showLiveness(liveness, it) }
-        Ui.showAttributes(findViewById(R.id.attributes), result.attributes)
+        result.sharpness?.let { findViewById<TextView>(R.id.sharpness).text = getString(R.string.sharpness, it) }
+        Ui.showAttributes(findViewById(R.id.attributes), result.attributes,
+            intent.getBooleanExtra(CaptureActivity.EXTRA_MIRRORED, false))
         name.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, names))
         if (similar != null) {
             // Probably someone already enrolled: suggest adding this photo to them.
