@@ -4,7 +4,7 @@
 
 # Face SDK — Android samples
 
-**Face detection, passive liveness and face recognition for Android.**<br>
+**Face detection, face sharpness, passive liveness and face recognition for Android.**<br>
 **Face SDK Pro** adds face attribute analysis. Everything runs on the device, with no network connection.
 
 ![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B%20(API%2023)-3DDC84?logo=android&logoColor=white)
@@ -19,11 +19,12 @@
 ## SDK highlights
 
 - 🎯 **High accuracy.** Dedicated models for detection, landmarks, liveness and recognition.
-  Passive liveness works from a single image, so users don't have to blink or turn their head.
+  Passive liveness works from a single image, so users don't have to blink or turn their head,
+  and it catches screen attacks, such as a face shown on an **iPhone screen**.
 - ⚡ **Fast.** Models load once, in a few hundred milliseconds. After that, each call runs in
   real time on the phone, fast enough for the live camera.
-- 📦 **Small footprint.** The native library is about 3 MB per CPU architecture. With the models,
-  Face SDK adds about 27 MB to an app built for one architecture, and Face SDK Pro about 50 MB.
+- 📦 **Small footprint.** All of Face SDK's models together are less than 30 MB. Face SDK Pro
+  adds the face attribute models.
 - 🔒 **Private and offline.** Images and face templates never leave the device. There's no
   server to run and no network connection to depend on.
 - 🧩 **Easy to integrate.** One AAR with no other dependencies, a small API that you call from
@@ -41,6 +42,11 @@ project builds a **Basic** and a **Pro** app.
   camera, identify from a photo or the live camera, and browse or delete enrolled faces.
   **Use it to try the SDK the way an end user would.**
 
+The Face Demo live camera has two modes. **Stop on match** (the default) stops as soon as a
+live, enrolled person is recognized and shows the camera face next to the enrolled photo, with
+the match score, liveness and sharpness. **Real-time** keeps identifying every frame. Every
+screen shows the face's liveness and sharpness.
+
 The Pro apps also show face attributes: for each photo in the Quickstart, and on the enroll,
 identify and live camera screens in Face Demo.
 
@@ -54,6 +60,7 @@ identify and live camera screens in Face Demo.
 | | Face SDK (Basic) | Face SDK Pro |
 | --- | :---: | :---: |
 | Face detection with bounding boxes | ✓ | ✓ |
+| Face sharpness score (OFIQ, 0–100) | ✓ | ✓ |
 | Passive liveness (anti-spoofing) score | ✓ | ✓ |
 | Face templates and 1:1 verification | ✓ | ✓ |
 | Face attributes: head pose (yaw, pitch, roll), estimated age, gender, mask, glasses, eye state, facial expression | — | ✓ |
@@ -72,7 +79,8 @@ The samples are written in Kotlin 2.2.
 
 > [!NOTE]
 > The SDK has no x86 libraries, so it can't run on standard x86_64 emulator images. Use a
-> real device or an ARM emulator image.
+> real device or an ARM emulator image. If you need x86 or x86_64 libraries,
+> [contact us](#licenses) and we can provide them.
 
 ## Build and run
 
@@ -112,9 +120,10 @@ From a terminal:
 
    val faces = qsv.detect(bitmap)                        // largest face first
    val face = faces[0]
+   val sharp = face.sharpness >= 30f                     // 0..100, your threshold
 
    val liveness = qsv.checkLiveness(bitmap, face)
-   val live = liveness.score >= 0.76f                    // your threshold
+   val live = liveness.score >= 0.5f                     // your threshold
 
    val template = qsv.extractTemplate(bitmap, face)
    val score = FaceTemplate.verify(template, enrolledTemplate)
@@ -130,8 +139,11 @@ From a terminal:
 
 - **Images.** Pass an upright `Bitmap`. Apply the EXIF rotation or the camera frame rotation
   first. `Images.kt` in each sample shows how.
-- **Scores.** The SDK returns scores, and your app chooses the thresholds. The samples use 0.76 for
+- **Scores.** The SDK returns scores, and your app chooses the thresholds. The samples use 0.5 for
   liveness and 0.80 for a match (`Sdk.kt` in the Quickstart, `Config.kt` in Face Demo).
+- **Sharpness.** `Face.sharpness` is 0 to 100, higher is sharper. It measures blur only, not
+  pose, lighting or occlusion. It depends on the image: a small face in a low-resolution camera
+  frame scores lower than the same face in a full-resolution photo.
 - **Storing templates.** Save them with `template.toByteArray()` and load them with
   `FaceTemplate.fromByteArray(bytes)`. Face Demo stores enrolled faces this way in `FaceStore.kt`.
 - **Threads.** `QsvFace` is thread-safe. It runs one call at a time, so concurrent calls wait
