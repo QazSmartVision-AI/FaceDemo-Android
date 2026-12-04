@@ -23,7 +23,7 @@
   and it catches screen attacks, such as a face shown on an **iPhone screen**.
 - ⚡ **Fast.** Models load once, in a few hundred milliseconds. After that, each call runs in
   real time on the phone, fast enough for the live camera.
-- 📦 **Small footprint.** All of Face SDK's models together are less than 30 MB. Face SDK Pro
+- 📦 **Small footprint.** All of Face SDK's models together are less than **30 MB**. Face SDK Pro
   adds the face attribute models.
 - 🔒 **Private and offline.** Images and face templates never leave the device. There's no
   server to run and no network connection to depend on.
