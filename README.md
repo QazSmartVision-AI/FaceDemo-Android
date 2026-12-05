@@ -36,6 +36,15 @@
 This repository contains the prebuilt SDK libraries (`libs/`) and two sample projects. Each
 project builds a **Basic** and a **Pro** app.
 
+```text
+FaceDemo-Android/
+├── app/                              Quickstart sample (Kotlin)
+├── demo/                             Face Demo sample (Kotlin)
+└── libs/                             the prebuilt SDK
+    ├── qsvface-basic-release.aar     Face SDK
+    └── qsvface-pro-release.aar       Face SDK Pro
+```
+
 - **Quickstart** (`app` module): walks through the SDK calls for 1:1 verification and 1:N
   identification. Every screen lists each call and its result. **Start here to learn the API.**
 - **Face Demo** (`demo` module): a product-style app. Enroll faces from the gallery or the
