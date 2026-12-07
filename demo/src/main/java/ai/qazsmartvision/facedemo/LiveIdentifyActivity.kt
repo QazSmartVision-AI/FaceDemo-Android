@@ -18,7 +18,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.CameraState
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -34,8 +33,8 @@ import kotlin.math.max
 
 /**
  * Real-time 1:N identification. For every camera frame with exactly one face it checks
- * liveness, extracts a template and searches the enrolled faces. Scores are smoothed over a few
- * frames so the result does not flicker.
+ * liveness, extracts a template and searches the enrolled faces. Each frame is identified on its
+ * own; liveness is smoothed over a few frames.
  *
  * Two modes: "Real-time" keeps analyzing and updating the result; "Stop on match" stops once a
  * live face is identified as an enrolled person and opens [LiveMatchActivity] with the captured
@@ -72,11 +71,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
     @Volatile private var stopOnMatch = true
     /** True while a match is shown; frames are skipped. Set on analysisExecutor, cleared there too. */
     @Volatile private var holding = false
-    /**
-     * When the camera last opened (elapsedRealtime), or 0 once its frames are bright enough.
-     * Right after opening, auto exposure starts dark; those frames are skipped (see [analyze]).
-     */
-    @Volatile private var warmingUpSince = 0L
     /** Bumped by [resume] on the UI thread, so a match found before it is not shown after it. */
     @Volatile private var session = 0
     private val matchScreen = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -84,7 +78,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
     }
 
     // Used only on analysisExecutor.
-    private val votes = ArrayDeque<String>()
     private val thumbnails = HashMap<String, Bitmap>()
     private var smoothedLiveness = -1f
     private var lastFrameAt = 0L
@@ -144,7 +137,7 @@ class LiveIdentifyActivity : AppCompatActivity() {
         if (!stop) resume()
     }
 
-    /** Clears the shown result and starts analyzing again (earlier votes and liveness are kept). */
+    /** Clears the shown result and starts analyzing again (the smoothed liveness is kept). */
     private fun resume() {
         session++
         boxes.clear()
@@ -198,12 +191,7 @@ class LiveIdentifyActivity : AppCompatActivity() {
         analysis.setAnalyzer(analysisExecutor) { image -> analyze(image, mirrored) }
         provider.unbindAll()
         try {
-            val camera = provider.bindToLifecycle(this, selector, preview, analysis)
-            // The camera also reopens when this screen comes back (for example after a match).
-            camera.cameraInfo.cameraState.removeObservers(this)
-            camera.cameraInfo.cameraState.observe(this) { state ->
-                if (state.type == CameraState.Type.OPEN) warmingUpSince = SystemClock.elapsedRealtime()
-            }
+            provider.bindToLifecycle(this, selector, preview, analysis)
         } catch (error: IllegalArgumentException) {
             cameraFailed()
         } catch (error: IllegalStateException) {
@@ -226,21 +214,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
         val frameSession = session
         val frame = image.use { Images.upright(it.toBitmap(), it.imageInfo.rotationDegrees) }
         try {
-            // Just after the camera opens, skip frames until auto exposure has brightened them
-            // (at most WARM_UP_MS, so a dark room is still analyzed).
-            val warmingUp = warmingUpSince
-            if (warmingUp != 0L) {
-                if (Images.meanBrightness(frame) < DARK_FRAME_LEVEL && start - warmingUp < WARM_UP_MS) {
-                    post(start) {
-                        boxes.clear()
-                        panel.visibility = View.GONE
-                        hint.visibility = View.VISIBLE
-                        hint.setText(R.string.live_hint_warming_up)
-                    }
-                    return
-                }
-                warmingUpSince = 0L
-            }
             val app = FaceDemoApp.from(this)
             val qsv = app.face()
             val store = app.store()
@@ -268,24 +241,13 @@ class LiveIdentifyActivity : AppCompatActivity() {
 
             val template = qsv.extractTemplate(frame, face)
             val attributes = Edition.analyzeAttributes(qsv, frame, face)
+            // This frame's best match, if it scores above the threshold.
             val best = store.search(template, 1).firstOrNull()
-            vote(if (best != null && best.score >= Config.MATCH_THRESHOLD) best.id else UNKNOWN)
-            val decided = decidedIdentity()
-
-            var person: Person? = null
-            var thumbnail: Bitmap? = null
-            var bestScore = best?.score ?: 0f
-            if (decided != null && decided != UNKNOWN) {
-                store.get(decided)?.let {
-                    person = it
-                    thumbnail = thumbnail(it)
-                    // Score shown is the latest frame's score for the decided person.
-                    if (best != null && best.id == decided) bestScore = best.score
-                }
-            }
+            val bestScore = best?.score ?: 0f
+            val person = best?.takeIf { it.score >= Config.MATCH_THRESHOLD }?.let { store.get(it.id) }
+            val thumbnail = person?.let { thumbnail(it) }
             val result = Result(
                 enrolled = store.size(),
-                decided = decided != null,
                 live = live,
                 livenessScore = smoothedLiveness,
                 sharpness = face.sharpness,
@@ -298,17 +260,13 @@ class LiveIdentifyActivity : AppCompatActivity() {
             val (label, boxColor) = when {
                 !live -> getString(R.string.live_label_spoof) to color(R.color.spoof)
                 result.person != null -> result.person.name to color(R.color.live)
-                result.decided -> getString(R.string.identify_unknown) to color(R.color.unknown)
-                else -> getString(R.string.live_label_checking) to color(R.color.brand_bright)
+                else -> getString(R.string.identify_unknown) to color(R.color.unknown)
             }
             val labelled = listOf(FaceBoxView.Box(face.bounds(), boxColor, label))
             // In "Stop on match" mode, a live enrolled match ends analysis and opens the result.
-            // This frame must match the decided person by itself, so the result shows a frame that
-            // was recognized (not one carried by earlier votes, such as a dark frame).
-            val frameMatches = best != null && best.id == decided && best.score >= Config.MATCH_THRESHOLD
-            val match = if (stopOnMatch && live && person != null && frameMatches) {
+            val match = if (stopOnMatch && live && person != null) {
                 holding = true
-                LiveMatchActivity.Match(Images.cropFace(frame, face.bounds(), 320, mirrored), person!!,
+                LiveMatchActivity.Match(Images.cropFace(frame, face.bounds(), 320, mirrored), person,
                     bestScore, smoothedLiveness, face.sharpness, attributes, mirrored)
             } else null
             post(start) {
@@ -333,7 +291,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
     /** What the bottom panel shows for one frame. */
     private class Result(
         val enrolled: Int,
-        val decided: Boolean,
         val live: Boolean,
         val livenessScore: Float,
         /** Face sharpness (OFIQ, 0..100) from detection, for this frame. */
@@ -375,16 +332,10 @@ class LiveIdentifyActivity : AppCompatActivity() {
                     panelPhoto.setImageResource(R.drawable.ic_person_placeholder)
                 }
             }
-            result.decided -> {
+            else -> {
                 panelTitle.setText(R.string.identify_unknown)
                 panelTitle.setTextColor(color(R.color.camera_on_panel))
                 panelDetail.text = getString(R.string.live_unknown_detail, result.bestScore, Config.MATCH_THRESHOLD)
-                panelPhoto.setImageResource(R.drawable.ic_person_placeholder)
-            }
-            else -> {
-                panelTitle.setText(R.string.live_label_checking)
-                panelTitle.setTextColor(color(R.color.camera_on_panel))
-                panelDetail.setText(R.string.live_checking_detail)
                 panelPhoto.setImageResource(R.drawable.ic_person_placeholder)
             }
         }
@@ -407,22 +358,6 @@ class LiveIdentifyActivity : AppCompatActivity() {
         }
     }
 
-    private fun vote(id: String) {
-        votes.addLast(id)
-        while (votes.size > VOTE_WINDOW) votes.removeFirst()
-    }
-
-    /** The identity with at least VOTES_NEEDED of the recent votes, or null while undecided. */
-    private fun decidedIdentity(): String? {
-        val counts = HashMap<String, Int>()
-        for (id in votes) {
-            val count = (counts[id] ?: 0) + 1
-            if (count >= VOTES_NEEDED) return id
-            counts[id] = count
-        }
-        return null
-    }
-
     private fun thumbnail(person: Person): Bitmap? =
         thumbnails[person.id] ?: BitmapFactory.decodeFile(person.thumbnail.path)?.also {
             thumbnails[person.id] = it
@@ -440,16 +375,7 @@ class LiveIdentifyActivity : AppCompatActivity() {
         const val USE_FRONT = "useFront"
         const val PREFS = "live_identify"
         const val STOP_ON_MATCH = "stopOnMatch"
-        /** Frames that vote on the identity. */
-        const val VOTE_WINDOW = 5
-        /** Votes needed before a name (or "unknown") is shown. */
-        const val VOTES_NEEDED = 3
         /** Weight of the newest liveness score in the running average. */
         const val LIVENESS_SMOOTHING = 0.4f
-        /** Frames darker than this (mean brightness, 0..255) are skipped while the camera warms up. */
-        const val DARK_FRAME_LEVEL = 40
-        /** The longest the camera warm-up waits for a bright enough frame. */
-        const val WARM_UP_MS = 2000L
-        const val UNKNOWN = ""
     }
 }

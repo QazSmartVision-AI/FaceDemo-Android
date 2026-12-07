@@ -93,21 +93,6 @@ internal object Images {
         return if (scaled == image) image.copy(Bitmap.Config.ARGB_8888, false) else scaled
     }
 
-    /** Mean brightness (luma, 0..255) of the image, sampled on a 64 x 48 grid. */
-    fun meanBrightness(image: Bitmap): Int {
-        val columns = 64
-        val rows = 48
-        var sum = 0L
-        for (j in 0 until rows) {
-            val y = (j * 2 + 1) * image.height / (rows * 2)
-            for (i in 0 until columns) {
-                val c = image.getPixel((i * 2 + 1) * image.width / (columns * 2), y)
-                sum += (299 * ((c shr 16) and 0xFF) + 587 * ((c shr 8) and 0xFF) + 114 * (c and 0xFF)) / 1000
-            }
-        }
-        return (sum / (columns * rows)).toInt()
-    }
-
     /** Rotates a camera bitmap upright; the result is unmirrored, as the SDK expects. */
     fun upright(raw: Bitmap, rotation: Int): Bitmap {
         if (rotation == 0) return raw
