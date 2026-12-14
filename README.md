@@ -184,7 +184,6 @@ build them.
 > edition you need (Face SDK or Face SDK Pro).
 >
 > - Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
-> - WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
 
 The license is checked on the device, without a network call. If the check fails, `create()`
 throws a `FaceException`, and its `code` tells you why:
