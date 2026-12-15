@@ -175,15 +175,46 @@ From a terminal:
 ## Licenses
 
 The SDK needs a license to run. Pass it to `QsvFace.create(context, license)` as a string that
-starts with `QSVL1.`. Each license covers one SDK edition (Face SDK or Face SDK Pro) and your
-app's application ID. The sample apps include development licenses, so they run as soon as you
-build them.
+starts with `QSVL1.`. Each license covers one SDK edition (Face SDK or Face SDK Pro) and one or
+more application IDs. The sample apps include development licenses, so they run as soon as you
+build them, but those licenses don't unlock your own app.
 
-> [!IMPORTANT]
-> **To get a license for your app, contact us.** Include your app's application ID and the
-> edition you need (Face SDK or Face SDK Pro).
->
-> - Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
+### Get a license
+
+**Free 30-day trial (self-service).** Sign up at [lic.qazsmartvision.com](https://lic.qazsmartvision.com/)
+with your company name and work email. The sign-in code arrives by email. Then:
+
+1. Choose **Face SDK** or **Face SDK Pro**, and **Android**.
+2. Enter your application ID, for example `com.yourcompany.yourapp`. You can enter several IDs,
+   one per line or separated by commas, or a prefix ending in `.*` to cover every ID under it.
+3. Click **Generate trial license**. The key appears in a dialog. Copy it, and it stays under
+   **License history**. Download the `.txt` file if you prefer.
+
+Android application IDs use only letters, digits and underscores, and each part starts with a
+letter. A hyphen such as `com.acme-co.app` is rejected on Android. Use the ID that is in your
+project's `applicationId`.
+
+**Perpetual license (paid).** For a license with no expiry date, or for longer terms, email
+[info@qazsmartvision.com](mailto:info@qazsmartvision.com) with your company, the edition you need,
+and your application ID. Our team issues the license after payment, and it appears in your
+License history.
+
+### Use the license in your app
+
+Put the key in the Gradle property for the app and edition you're building, so it isn't committed
+to source control. Add it to `~/.gradle/gradle.properties`, or pass it on the command line with `-P`:
+
+| Sample | Face SDK property | Face SDK Pro property |
+| --- | --- | --- |
+| Face Demo | `qsvDemoBasicLicense` | `qsvDemoProLicense` |
+| Quickstart | `qsvQuickstartBasicLicense` | `qsvQuickstartProLicense` |
+
+```properties
+qsvDemoBasicLicense=QSVL1.xxxxxxxx...
+```
+
+Trial licenses expire 30 days after issue (UTC). When one expires, the SDK throws
+`LICENSE_EXPIRED`, so generate a new trial or buy a perpetual license.
 
 The license is checked on the device, without a network call. If the check fails, `create()`
 throws a `FaceException`, and its `code` tells you why:
