@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'Face SDK'
-include ':app', ':demo'
+include ':demo'

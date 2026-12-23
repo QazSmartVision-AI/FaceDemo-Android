@@ -1,5 +1,5 @@
 <resources>
-    <!-- QazSmartVision.ai brand, from the logo: navy to sky blue. -->
+    <!-- QazSmartVision.AI brand, from the logo: navy to sky blue. -->
     <color name="brand_primary">#0A2A5C</color>
     <color name="brand_bright">#2F74E0</color>
     <color name="brand_accent">#A9D0F5</color>

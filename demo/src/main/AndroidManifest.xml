@@ -46,5 +46,9 @@
             android:name=".EnrolledActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".QuickstartActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
     </application>
 </manifest>

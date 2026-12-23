@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat
 import ai.qazsmartvision.facesdk.FaceException
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** Home: Enroll, Identify and the list of enrolled faces. */
+/** Home: Enroll, Identify, the list of enrolled faces, the quickstart and the license status. */
 class MainActivity : AppCompatActivity() {
     /** What the chosen photo is for. */
     private enum class Action { ENROLL, IDENTIFY }
@@ -42,6 +42,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.card_identify).setOnClickListener { chooseSource(Action.IDENTIFY) }
         findViewById<View>(R.id.card_enrolled).setOnClickListener {
             startActivity(Intent(this, EnrolledActivity::class.java))
+        }
+        findViewById<View>(R.id.card_quickstart).setOnClickListener {
+            startActivity(Intent(this, QuickstartActivity::class.java))
         }
         findViewById<View>(R.id.card_license).setOnClickListener { showLicenseDetails() }
 
