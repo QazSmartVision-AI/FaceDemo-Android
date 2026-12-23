@@ -1,12 +1,17 @@
 package ai.qazsmartvision.facedemo
 
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.View
 import android.widget.ArrayAdapter
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -27,6 +32,9 @@ class EnrollActivity : AppCompatActivity() {
     private lateinit var nameLayout: TextInputLayout
     private lateinit var name: MaterialAutoCompleteTextView
     private lateinit var save: MaterialButton
+    private lateinit var batchView: View
+    private lateinit var batchTitle: TextView
+    private lateinit var batchRows: LinearLayout
 
     private var analysis: FaceAnalysis? = null
     private var saving = false
@@ -47,6 +55,7 @@ class EnrollActivity : AppCompatActivity() {
         save = findViewById(R.id.save)
         findViewById<View>(R.id.error_button).setOnClickListener { finish() }
         save.setOnClickListener { enroll() }
+        batchView = createBatchView()
         name.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -66,6 +75,16 @@ class EnrollActivity : AppCompatActivity() {
         app.worker.execute {
             try {
                 val image = Images.decode(this, uri, Config.MAX_IMAGE_EDGE)
+                val faces = app.face().detect(image)
+                if (faces.size > 1) {
+                    val outcomes = try {
+                        BatchEnroll.run(app.face(), app.store(), image, faces, mirrored)
+                    } finally {
+                        image.recycle()
+                    }
+                    runOnUiThread { showBatch(outcomes) }
+                    return@execute
+                }
                 val result = try {
                     FaceAnalysis.run(app.face(), image, mirrored)
                 } finally {
@@ -82,6 +101,68 @@ class EnrollActivity : AppCompatActivity() {
                 runOnUiThread { showError(getString(R.string.error_processing, error.message)) }
             }
         }
+    }
+
+    /** The results of a photo with several faces: every face enrolled, with a Done button. */
+    private fun createBatchView(): View {
+        val scroll = ScrollView(this)
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(24))
+        }
+        batchTitle = TextView(this).apply {
+            textSize = 18f
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        column.addView(batchTitle)
+        batchRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(batchRows, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        column.addView(MaterialButton(this).apply {
+            text = getString(R.string.batch_done)
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        scroll.addView(column)
+        scroll.visibility = View.GONE
+        // Same place and size as the enroll content, so it replaces it on screen.
+        val parent = content.parent as ViewGroup
+        parent.addView(scroll, parent.indexOfChild(content) + 1)
+        scroll.layoutParams = content.layoutParams
+        return scroll
+    }
+
+    private fun showBatch(outcomes: List<EnrollOutcome>) {
+        if (isFinishing) return
+        batchTitle.text = getString(R.string.batch_title, outcomes.size)
+        batchRows.removeAllViews()
+        for (outcome in outcomes) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            row.addView(ImageView(this).apply {
+                setImageBitmap(outcome.crop)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+            }, LinearLayout.LayoutParams(dp(64), dp(64)))
+            val text = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), 0, 0, 0)
+            }
+            text.addView(TextView(this).apply {
+                this.text = outcome.name
+                textSize = 16f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+            text.addView(TextView(this).apply {
+                this.text = if (outcome.added) getString(R.string.batch_added, outcome.score, outcome.photoCount)
+                else getString(R.string.batch_new)
+            })
+            row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            batchRows.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) })
+        }
+        showOnly(batchView)
     }
 
     private fun show(result: FaceAnalysis, similar: Person?, similarScore: Float, names: List<String>) {
@@ -165,8 +246,8 @@ class EnrollActivity : AppCompatActivity() {
     }
 
     private fun showOnly(visible: View) {
-        progress.visibility = if (visible === progress) View.VISIBLE else View.GONE
-        content.visibility = if (visible === content) View.VISIBLE else View.GONE
-        errorView.visibility = if (visible === errorView) View.VISIBLE else View.GONE
+        for (view in listOf(progress, content, errorView, batchView)) {
+            view.visibility = if (view === visible) View.VISIBLE else View.GONE
+        }
     }
 }

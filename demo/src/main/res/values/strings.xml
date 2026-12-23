@@ -120,4 +120,8 @@
     <string name="quickstart_home_subtitle">Add the SDK, read a first result</string>
     <string name="quickstart_intro">Detect, check and compare faces on the device, in a photo or a camera frame.</string>
     <string name="back">Back</string>
+    <string name="batch_title">%d faces found and enrolled</string>
+    <string name="batch_added">Added to this person · score %1$.2f · %2$d photos</string>
+    <string name="batch_new">New person enrolled</string>
+    <string name="batch_done">Done</string>
 </resources>
